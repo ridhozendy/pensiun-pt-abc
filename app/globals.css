@@ -1,0 +1,188 @@
+
+@import "tailwindcss";
+
+/* =========================================
+   PENGATURAN DASAR APLIKASI
+========================================= */
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Tema gelap mengikuti pengaturan perangkat */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+/* Pengaturan tampilan halaman */
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   ELEMEN KHUSUS CETAK
+========================================= */
+
+/* Elemen ini hanya muncul ketika laporan dicetak */
+.print-only {
+  display: none;
+}
+
+/* =========================================
+   PENGATURAN CETAK LAPORAN PDF
+========================================= */
+
+@media print {
+
+  /* Pengaturan ukuran kertas */
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  /* Pengaturan dasar halaman cetak */
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* =====================================
+     MENYEMBUNYIKAN ELEMEN APLIKASI
+  ===================================== */
+
+  aside,
+  header,
+  nav,
+  form,
+  button,
+  [class~="print:hidden"] {
+    display: none !important;
+  }
+
+  /* =====================================
+     PENGATURAN KONTEN LAPORAN
+  ===================================== */
+
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: auto !important;
+  }
+
+  /* Kontainer khusus laporan */
+  .print-page {
+    display: block !important;
+    width: 100% !important;
+    color: #000000 !important;
+  }
+
+  /* Elemen khusus laporan hanya tampil saat dicetak */
+  .print-only {
+    display: block !important;
+  }
+
+  /* =====================================
+     KOP DAN PENUTUP LAPORAN
+  ===================================== */
+
+  .print-report-heading {
+    display: block !important;
+    color: #000000 !important;
+    margin-bottom: 22px;
+  }
+
+  .print-report-footer {
+    display: block !important;
+    margin-top: 24px;
+    color: #000000 !important;
+    font-size: 11px;
+    break-inside: avoid;
+  }
+
+  /* =====================================
+     PENGATURAN KARTU DAN KONTEN
+  ===================================== */
+
+  section,
+  .rounded-xl,
+  .print-page section {
+    box-shadow: none !important;
+  }
+
+  .print-page section {
+    border: 0 !important;
+  }
+
+  /* Menghilangkan batasan scroll */
+  .overflow-x-auto,
+  .overflow-hidden,
+  .print-page .overflow-x-auto,
+  .print-page .overflow-hidden {
+    overflow: visible !important;
+  }
+
+  /* =====================================
+     PENGATURAN TABEL LAPORAN
+  ===================================== */
+
+  table,
+  .print-page table {
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: collapse !important;
+    font-size: 10px !important;
+  }
+
+  thead,
+  .print-page thead {
+    display: table-header-group;
+  }
+
+  th,
+  td,
+  .print-page th,
+  .print-page td {
+    border: 1px solid #9ca3af !important;
+    padding: 7px !important;
+    color: #000000 !important;
+  }
+
+  tr,
+  .print-page tr {
+    break-inside: avoid;
+  }
+
+  tfoot,
+  .print-page tfoot {
+    display: table-row-group;
+  }
+
+  /* =====================================
+     MENGHILANGKAN WARNA DEKORATIF
+  ===================================== */
+
+  .bg-white,
+  .bg-slate-50,
+  .bg-slate-100,
+  .print-page .bg-white,
+  .print-page .bg-slate-50,
+  .print-page .bg-slate-100 {
+    background: #ffffff !important;
+  }
+}

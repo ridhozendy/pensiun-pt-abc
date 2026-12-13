@@ -1,0 +1,251 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// ENUM
+// ==========================================
+
+enum StatusPegawai {
+  AKTIF
+  PENSIUN
+
+  @@map("status_pegawai")
+}
+
+enum StatusPembayaran {
+  SIAP_BAYAR
+  SUDAH_DIBAYAR
+  GAGAL
+
+  @@map("status_pembayaran")
+}
+
+enum StatusSetoran {
+  DRAFT
+  SIAP_DISETORE
+  SUDAH_DISETORE
+
+  @@map("status_setoran")
+}
+
+enum RoleUser {
+  ADMIN
+  PETUGAS
+
+  @@map("role_user")
+}
+
+// ==========================================
+// 1. USERS
+// ==========================================
+
+model User {
+  idUser       Int      @id @default(autoincrement()) @map("id_user")
+  username     String   @unique @db.VarChar(30)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  namaLengkap  String   @map("nama_lengkap") @db.VarChar(100)
+  jabatan      String?  @default("Bagian Pensiun") @db.VarChar(60)
+  role         RoleUser @default(PETUGAS)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  setoranIuran      SetoranIuran[]
+  pembayaranPensiun PembayaranPensiun[]
+
+  @@map("users")
+}
+
+// ==========================================
+// 2. GOLONGAN
+// ==========================================
+
+model Golongan {
+  kodeGolongan String   @id @map("kode_golongan") @db.VarChar(10)
+  namaPangkat  String   @map("nama_pangkat") @db.VarChar(50)
+  gajiPokok    Decimal  @map("gaji_pokok") @db.Decimal(15, 2)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  pegawai Pegawai[]
+
+  @@map("golongan")
+}
+
+// ==========================================
+// 3. DIVISI
+// ==========================================
+
+model Divisi {
+  kodeDivisi String   @id @map("kode_divisi") @db.VarChar(5)
+  namaDivisi String   @map("nama_divisi") @db.VarChar(50)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  pegawai Pegawai[]
+
+  @@map("divisi")
+}
+
+// ==========================================
+// 4. BANK
+// ==========================================
+
+model Bank {
+  kodeBank  String   @id @map("kode_bank") @db.VarChar(5)
+  namaBank  String   @map("nama_bank") @db.VarChar(50)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  pegawai      Pegawai[]
+  setoranIuran SetoranIuran[]
+
+  @@map("bank")
+}
+
+// ==========================================
+// 5. PEGAWAI
+// ==========================================
+
+model Pegawai {
+  nip           String        @id @db.VarChar(18)
+  namaPegawai   String        @map("nama_pegawai") @db.VarChar(100)
+  tglLahir      DateTime      @map("tgl_lahir") @db.Date
+  tglMasuk      DateTime      @map("tgl_masuk") @db.Date
+  noSkKerja     String        @map("no_sk_kerja") @db.VarChar(40)
+  kodeGolongan  String        @map("kode_golongan") @db.VarChar(10)
+  kodeDivisi    String        @map("kode_divisi") @db.VarChar(5)
+  kodeBank      String        @map("kode_bank") @db.VarChar(5)
+  noRekening    String        @map("no_rekening") @db.VarChar(30)
+  statusPegawai StatusPegawai @default(AKTIF) @map("status_pegawai")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  golongan          Golongan          @relation(fields: [kodeGolongan], references: [kodeGolongan], onUpdate: Cascade, onDelete: Restrict)
+  divisi            Divisi            @relation(fields: [kodeDivisi], references: [kodeDivisi], onUpdate: Cascade, onDelete: Restrict)
+  bank              Bank              @relation(fields: [kodeBank], references: [kodeBank], onUpdate: Cascade, onDelete: Restrict)
+  sisaMasaKerja     SisaMasaKerja[]
+  pembayaranPensiun PembayaranPensiun[]
+
+  @@index([namaPegawai])
+  @@index([statusPegawai])
+  @@map("pegawai")
+}
+
+// ==========================================
+// 6. SISA MASA KERJA
+// Sisa masa kerja disimpan dalam satuan BULAN
+// ==========================================
+
+model SisaMasaKerja {
+  noSisa             String        @id @default(cuid()) @map("no_sisa") @db.VarChar(30)
+  nip                String        @map("nip") @db.VarChar(18)
+  tglSisa            DateTime      @map("tgl_sisa") @db.Date
+  periodeBulan       Int           @map("periode_bulan") @db.SmallInt
+  periodeTahun       Int           @map("periode_tahun") @db.SmallInt
+  usiaSaatIni        Int           @map("usia_saat_ini")
+  sisaMasaKerjaBulan Int           @map("sisa_masa_kerja")
+  statusKerja        StatusPegawai @map("status_kerja")
+  createdAt          DateTime      @default(now()) @map("created_at")
+
+  pegawai     Pegawai      @relation(fields: [nip], references: [nip], onUpdate: Cascade, onDelete: Restrict)
+  danaPensiun DanaPensiun?
+
+  @@unique([nip, periodeBulan, periodeTahun])
+  @@index([statusKerja])
+  @@index([periodeTahun, periodeBulan])
+  @@map("sisa_masa_kerja")
+}
+
+// ==========================================
+// 7. DANA PENSIUN
+// Sisa masa kerja juga disimpan dalam BULAN
+// ==========================================
+
+model DanaPensiun {
+  noDana             String   @id @default(cuid()) @map("no_dana") @db.VarChar(30)
+  noSisa             String   @unique @map("no_sisa") @db.VarChar(30)
+  tglDana            DateTime @map("tgl_dana") @db.Date
+  gajiDasar          Decimal  @map("gaji_dasar") @db.Decimal(15, 2)
+  sisaMasaKerjaBulan Int      @map("sisa_masa_kerja")
+  jumlahDana         Decimal  @map("jumlah_dana") @db.Decimal(15, 2)
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  sisaMasaKerjaRef SisaMasaKerja  @relation(fields: [noSisa], references: [noSisa], onUpdate: Cascade, onDelete: Restrict)
+  potonganSubsidi  PotonganSubsidi?
+
+  @@map("dana_pensiun")
+}
+
+// ==========================================
+// 8. POTONGAN DAN SUBSIDI
+// ==========================================
+
+model PotonganSubsidi {
+  noPotsub   String   @id @default(cuid()) @map("no_potsub") @db.VarChar(30)
+  noDana     String   @unique @map("no_dana") @db.VarChar(30)
+  idSetoran  String?  @map("id_setoran") @db.VarChar(30)
+  potongan   Decimal  @db.Decimal(15, 2)
+  subsidi    Decimal  @db.Decimal(15, 2)
+  totalIuran Decimal  @map("total_iuran") @db.Decimal(15, 2)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  danaPensiun  DanaPensiun   @relation(fields: [noDana], references: [noDana], onUpdate: Cascade, onDelete: Restrict)
+  setoranIuran SetoranIuran? @relation(fields: [idSetoran], references: [idSetoran], onUpdate: Cascade, onDelete: Restrict)
+
+  @@index([idSetoran])
+  @@map("potongan_subsidi")
+}
+
+// ==========================================
+// 9. SETORAN IURAN
+// ==========================================
+
+model SetoranIuran {
+  idSetoran     String        @id @default(cuid()) @map("id_setoran") @db.VarChar(30)
+  kodeBank      String        @map("kode_bank") @db.VarChar(5)
+  periodeBulan  Int           @map("periode_bulan") @db.SmallInt
+  periodeTahun  Int           @map("periode_tahun") @db.SmallInt
+  totalPotongan Decimal       @map("total_potongan") @db.Decimal(15, 2)
+  totalSubsidi  Decimal       @map("total_subsidi") @db.Decimal(15, 2)
+  totalSetoran  Decimal       @map("total_setoran") @db.Decimal(15, 2)
+  statusSetoran StatusSetoran @default(DRAFT) @map("status_setoran")
+  tglSetoran    DateTime?     @map("tgl_setoran") @db.Date
+  idUser        Int           @map("id_user")
+  createdAt     DateTime      @default(now()) @map("created_at")
+
+  bank            Bank              @relation(fields: [kodeBank], references: [kodeBank], onUpdate: Cascade, onDelete: Restrict)
+  user            User              @relation(fields: [idUser], references: [idUser], onUpdate: Cascade, onDelete: Restrict)
+  potonganSubsidi PotonganSubsidi[]
+
+  @@unique([kodeBank, periodeBulan, periodeTahun])
+  @@index([periodeTahun, periodeBulan])
+  @@map("setoran_iuran")
+}
+
+// ==========================================
+// 10. PEMBAYARAN PENSIUN
+// ==========================================
+
+model PembayaranPensiun {
+  noBayar           String           @id @default(cuid()) @map("no_bayar") @db.VarChar(30)
+  nip               String           @map("nip") @db.VarChar(18)
+  tglBayar          DateTime?        @map("tgl_bayar") @db.Date
+  periodeBulan      Int              @map("periode_bulan") @db.SmallInt
+  periodeTahun      Int              @map("periode_tahun") @db.SmallInt
+  nominalPembayaran Decimal          @map("nominal_pembayaran") @db.Decimal(15, 2)
+  statusBayar       StatusPembayaran @default(SIAP_BAYAR) @map("status_bayar")
+  idUser            Int              @map("id_user")
+  createdAt         DateTime         @default(now()) @map("created_at")
+
+  pegawai Pegawai @relation(fields: [nip], references: [nip], onUpdate: Cascade, onDelete: Restrict)
+  user    User    @relation(fields: [idUser], references: [idUser], onUpdate: Cascade, onDelete: Restrict)
+
+  @@unique([nip, periodeBulan, periodeTahun])
+  @@index([statusBayar])
+  @@map("pembayaran_pensiun")
+}
