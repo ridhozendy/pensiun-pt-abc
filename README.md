@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sistem Informasi Pensiun PT ABC
 
-## Getting Started
+Aplikasi web Sistem Informasi Manajemen Pensiun sebagai subsistem dari Sistem Informasi Penggajian PT ABC. Dibangun menggunakan **Next.js (App Router)**, **TypeScript**, **Prisma ORM**, dan **PostgreSQL** untuk mengelola data kepegawaian terkait pensiun secara terstruktur dan terintegrasi.
 
-First, run the development server:
+## ✨ Fitur Utama
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Autentikasi Pengguna**: Login dan logout berbasis sesi/route handler (`app/api/auth/`).
+- **Dashboard Ringkasan**: Menampilkan metrik dan ringkasan data pensiun pegawai (`app/(main)/dashboard`).
+- **Manajemen Dana Pensiun**: Pengelolaan dan perhitungan dana pensiun pegawai (`app/(main)/dana-pensiun`).
+- **Setoran Iuran**: Pencatatan dan API pengelolaan setoran iuran pensiun (`app/api/setoran-iuran`).
+- **Potongan & Subsidi**: Pengelolaan komponen potongan serta subsidi pensiun (`app/(main)/potongan-subsidi`).
+- **Sisa Masa Kerja**: Pemantauan dan perhitungan sisa masa kerja pegawai (`app/(main)/sisa-masa-kerja`).
+- **Pembayaran Pensiun**: Pengelolaan transaksi pembayaran pensiun berdasarkan nomor bayar (`[noBayar]`) lengkap dengan dukungan cetak laporan (`app/(main)/pembayaran-pensiun`).
+- **Pemeriksaan Koneksi Database**: Endpoint utilitas `/api/db-check` untuk memverifikasi status koneksi database.
+
+## 🛠️ Teknologi yang Digunakan
+
+- **Framework**: Next.js (App Router)
+- **Bahasa**: TypeScript
+- **ORM & Database**: Prisma ORM & PostgreSQL
+- **Styling**: CSS / Global Styles (`app/globals.css`)
+- **Linting**: ESLint
+
+## 🗄️ Model Database (Prisma)
+
+Skema database (`prisma/schema.prisma`) mencakup entitas utama berikut:
+- **Master Data**: `User`, `Pegawai`, `Divisi`, `Golongan`, `Bank`
+- **Transaksi & Perhitungan**: `DanaPensiun`, `SetoranIuran`, `PotonganSubsidi`, `SisaMasaKerja`, `PembayaranPensiun`
+
+## 📂 Struktur Proyek
+
+```text
+├── app/
+│   ├── (main)/                 # Halaman utama aplikasi (layout & shell)
+│   │   ├── components/         # Komponen UI reusable (app-shell, print-button)
+│   │   ├── dashboard/          # Halaman dashboard
+│   │   ├── dana-pensiun/       # Halaman dana pensiun
+│   │   ├── pembayaran-pensiun/ # Halaman pembayaran pensiun
+│   │   ├── potongan-subsidi/   # Halaman potongan & subsidi
+│   │   └── sisa-masa-kerja/    # Halaman sisa masa kerja
+│   ├── api/                    # Route handlers (REST API)
+│   │   ├── auth/               # Login & logout
+│   │   ├── dana-pensiun/
+│   │   ├── dashboard/
+│   │   ├── db-check/
+│   │   ├── pembayaran-pensiun/
+│   │   ├── potongan-subsidi/
+│   │   ├── setoran-iuran/
+│   │   └── sisa-masa-kerja/
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx                # Halaman awal / login
+├── prisma/
+│   ├── migrations/             # Riwayat migrasi database
+│   └── schema.prisma           # Skema database Prisma
+├── public/                     # Aset statis
+├── src/
+│   ├── generated/prisma/       # Client & model hasil generate Prisma
+│   └── lib/                    # Utilitas (auth, prisma client, perhitungan pensiun)
+├── next.config.ts
+├── package.json
+└── tsconfig.json
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🚀 Cara Menjalankan Secara Lokal
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Clone repository**
+   ```bash
+   git clone [https://github.com/ridhozendy/sistem-pensiun-pt-abc.git](https://github.com/ridhozendy/sistem-pensiun-pt-abc.git)
+   cd sistem-pensiun-pt-abc
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. **Install dependensi**
+   ```bash
+   npm install
+   ```
 
-## Learn More
+3. **Konfigurasi Environment Variables**
+   Buat file `.env` di root proyek dan sesuaikan koneksi PostgreSQL kamu:
+   ```env
+   DATABASE_URL="postgresql://USERNAME:PASSWORD@localhost:5432/NAMA_DATABASE?schema=public"
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+4. **Jalankan migrasi & generate Prisma Client**
+   ```bash
+   npx prisma migrate dev
+   npx prisma generate
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+5. **Jalankan server development**
+   ```bash
+   npm run dev
+   ```
+   Buka `http://localhost:3000` di browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 📄 Lisensi
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Proyek ini dibuat untuk keperluan akademik dan pengembangan sistem informasi.
